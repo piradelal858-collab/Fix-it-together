@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>R & M - Our Unsaid Words</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg: #fff5f8;
@@ -423,7 +424,7 @@
     <section class="box">
       <textarea id="msgInput" maxlength="400" placeholder="Write whatever is on your heart..."></textarea>
       <div class="meta-row">
-        <span>Shared Message</span>
+        <span>Shared Across Devices</span>
         <span id="charCount">0 / 400</span>
       </div>
       <button class="btn" id="sendBtn" type="button">Leave Message 💖</button>
@@ -458,7 +459,10 @@
   </div>
 
   <script>
-    const KEY = "our_unsaid_words_v1";
+    const SUPABASE_URL = "https://mtwnfwtvjwqxwbrzqkaf.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_-vjqX3mbnKuLQgFLFA1EcQ_WI2CWMhL";
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
     const CLEAR_PASSWORD = "zaza";
     const MAX_ACTIVE_EMOJIS = 36;
 
@@ -494,7 +498,7 @@
       "😔", "🌧️", "💔", "👀", "🤔"
     ];
 
-    let memoryMessages = [];
+    let cachedMessages = [];
     let backupItems = null;
     let undoTimer = null;
 
@@ -514,25 +518,21 @@
       count.textContent = `${input.value.length} / 400`;
     });
 
-    function getMessages() {
-      try {
-        const raw = localStorage.getItem(KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) {
-            memoryMessages = parsed;
-            return parsed;
-          }
-        }
-      } catch {}
-      return memoryMessages;
-    }
+    async function fetchMessages() {
+      const { data, error } = await db
+        .from("messages")
+        .select("id, text, created_at")
+        .order("created_at", { ascending: false });
 
-    function saveMessages(items) {
-      memoryMessages = Array.isArray(items) ? items : [];
-      try {
-        localStorage.setItem(KEY, JSON.stringify(memoryMessages));
-      } catch {}
+      if (error) {
+        feed.innerHTML = `<div class="empty">Load error: ${error.message}</div>`;
+        return cachedMessages;
+      }
+
+      if (Array.isArray(data)) {
+        cachedMessages = data;
+      }
+      return cachedMessages;
     }
 
     function detectMood(text) {
@@ -600,17 +600,20 @@
       }, 4500);
     }
 
-    undoBtn.addEventListener("click", () => {
-      if (!backupItems) return;
-      saveMessages(backupItems);
+    undoBtn.addEventListener("click", async () => {
+      if (!backupItems || !backupItems.length) return;
+      const rowsToRestore = backupItems.map((m) => ({
+        text: m.text,
+        created_at: m.created_at
+      }));
       backupItems = null;
       clearTimeout(undoTimer);
       undoToast.classList.remove("show");
-      render();
+      await db.from("messages").insert(rowsToRestore);
+      await render();
     });
 
-    function render() {
-      const items = getMessages();
+    function renderList(items) {
       feed.innerHTML = "";
       clearHistoryBtn.style.display = items.length ? "inline-block" : "none";
 
@@ -619,7 +622,7 @@
         return;
       }
 
-      items.forEach((item, idx) => {
+      items.forEach((item) => {
         const card = document.createElement("article");
         card.className = "msg-card";
 
@@ -632,18 +635,16 @@
 
         const time = document.createElement("span");
         time.className = "msg-time";
-        time.textContent = formatTime(item.createdAt);
+        time.textContent = formatTime(item.created_at);
 
         const delBtn = document.createElement("button");
         delBtn.type = "button";
         delBtn.className = "del-msg-btn";
         delBtn.textContent = "×";
-        delBtn.addEventListener("click", () => {
-          const current = [...getMessages()];
-          const next = current.filter((_, i) => i !== idx);
-          saveMessages(next);
-          render();
-          showUndo("Message deleted", current);
+        delBtn.addEventListener("click", async () => {
+          await db.from("messages").delete().eq("id", item.id);
+          await render();
+          showUndo("Message deleted", [item]);
         });
 
         footer.append(time, delBtn);
@@ -652,28 +653,37 @@
       });
     }
 
-    sendBtn.addEventListener("click", () => {
+    async function render() {
+      const items = await fetchMessages();
+      renderList(items);
+    }
+
+    sendBtn.addEventListener("click", async () => {
       const text = input.value.trim();
       if (!text) {
         input.focus();
         return;
       }
 
-      const current = [...getMessages()];
-      current.unshift({
-        text,
-        createdAt: new Date().toISOString()
-      });
-
-      saveMessages(current);
+      const nowIso = new Date().toISOString();
       input.value = "";
       count.textContent = "0 / 400";
-      render();
       throwEmojisAcrossScreen(detectMood(text) === "happy");
+
+      const { error } = await db
+        .from("messages")
+        .insert([{ text, created_at: nowIso }]);
+
+      if (error) {
+        feed.innerHTML = `<div class="empty">Save error: ${error.message}</div>`;
+        return;
+      }
+
+      await render();
     });
 
     clearHistoryBtn.addEventListener("click", () => {
-      if (!getMessages().length) return;
+      if (!cachedMessages.length) return;
       pwInput.value = "";
       pwFeedback.textContent = "";
       pwModal.classList.add("show");
@@ -684,17 +694,17 @@
       pwModal.classList.remove("show");
     });
 
-    function clearWithPassword() {
+    async function clearWithPassword() {
       if (pwInput.value.trim().toLowerCase() !== CLEAR_PASSWORD) {
         pwFeedback.textContent = "Wrong password";
         return;
       }
-      const current = [...getMessages()];
-      saveMessages([]);
-      try { localStorage.removeItem(KEY); } catch {}
+      const previous = [...cachedMessages];
       pwModal.classList.remove("show");
-      render();
-      if (current.length) showUndo("History cleared", current);
+
+      await db.from("messages").delete().neq("id", 0);
+      await render();
+      if (previous.length) showUndo("History cleared", previous);
     }
 
     pwSubmitBtn.addEventListener("click", clearWithPassword);
@@ -702,6 +712,13 @@
       if (e.key === "Enter") clearWithPassword();
       if (e.key === "Escape") pwModal.classList.remove("show");
     });
+
+    // Live updates across phones/browsers
+    db.channel("public:messages")
+      .on("postgres_changes", { event: "*", schema: "public", table: "messages" }, () => {
+        render();
+      })
+      .subscribe();
 
     render();
   </script>
