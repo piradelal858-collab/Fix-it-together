@@ -8,7 +8,7 @@
   <style>
     :root {
       --bg: #fff5f8;
-      --card-bg: rgba(255, 255, 255, 0.92);
+      --card-bg: #ffffff;
       --primary: #ff5c7c;
       --accent: #ff7eb3;
       --text: #3a2e33;
@@ -24,20 +24,16 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, var(--emoji-font), sans-serif;
     }
 
-    html, body {
-      min-height: 100%;
-      width: 100%;
-      overflow-x: hidden;
-    }
-
     body {
-      background: #ffb3cb url('Screenshot_20261201-005857_2.png') no-repeat center center fixed;
-      background-size: cover;
+      background-color: #ffc2d4;
+      background-image: url('Screenshot_20261201-005857_2.png');
+      background-repeat: no-repeat;
+      background-position: top center;
+      background-size: 100% auto;
       color: var(--text);
       display: flex;
       justify-content: center;
       padding: 20px 14px 60px;
-      position: relative;
     }
 
     .app {
@@ -46,19 +42,15 @@
       display: flex;
       flex-direction: column;
       gap: 16px;
-      position: relative;
-      z-index: 10;
     }
 
     .hero {
       text-align: center;
       padding: 24px 18px;
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      background: rgba(255, 255, 255, 0.95);
       border-radius: 24px;
       border: 1.5px solid #ffc4d6;
-      box-shadow: 0 10px 26px rgba(255, 92, 124, 0.12);
+      box-shadow: 0 6px 16px rgba(255, 92, 124, 0.08);
     }
 
     .couple-tag {
@@ -72,7 +64,6 @@
       border-radius: 999px;
       border: 1px solid #ffb5cb;
       margin-bottom: 10px;
-      box-shadow: 0 2px 8px rgba(255, 92, 124, 0.08);
     }
 
     .hero h1 {
@@ -88,15 +79,60 @@
     }
 
     .box {
-      background: var(--card-bg);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      background: rgba(255, 255, 255, 0.96);
       border-radius: 22px;
       padding: 18px;
       border: 1.5px solid #ffd6e3;
-      box-shadow: 0 8px 22px rgba(255, 92, 124, 0.08);
-      position: relative;
-      z-index: 10;
+      box-shadow: 0 6px 16px rgba(255, 92, 124, 0.07);
+    }
+
+    .who-label {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .name-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .name-input {
+      flex: 1;
+      min-width: 150px;
+      padding: 10px 13px;
+      background: #fff9fb;
+      border: 1.5px solid #ffc0d3;
+      border-radius: 13px;
+      color: var(--text);
+      font-size: 16px;
+      outline: none;
+    }
+
+    .name-input:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+
+    .preset-btn {
+      padding: 9px 13px;
+      border-radius: 13px;
+      border: 1.5px solid #ffbdd0;
+      background: #fff0f5;
+      color: var(--primary);
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .preset-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
     }
 
     textarea {
@@ -112,11 +148,6 @@
       line-height: 1.48;
       resize: vertical;
       outline: none;
-      position: relative;
-      z-index: 11;
-      -webkit-user-select: text;
-      user-select: text;
-      transition: border-color 0.2s ease, background-color 0.2s ease;
     }
 
     textarea:focus {
@@ -145,16 +176,10 @@
       font-size: 1rem;
       font-weight: 700;
       cursor: pointer;
-      touch-action: manipulation;
-      position: relative;
-      z-index: 11;
-      box-shadow: 0 6px 16px rgba(255, 92, 124, 0.22);
-      transition: transform 0.15s ease, opacity 0.15s ease;
     }
 
-    .btn:active {
-      opacity: 0.92;
-      transform: scale(0.99);
+    .btn:disabled {
+      opacity: 0.65;
     }
 
     .feed-header {
@@ -182,7 +207,6 @@
       font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
-      touch-action: manipulation;
     }
 
     .feed {
@@ -199,7 +223,13 @@
       border-top: 1px solid #ffe4ed;
       border-right: 1px solid #ffe4ed;
       border-bottom: 1px solid #ffe4ed;
-      box-shadow: 0 3px 10px rgba(255, 92, 124, 0.05);
+    }
+
+    .msg-sender {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 4px;
     }
 
     .msg-text {
@@ -231,7 +261,6 @@
       padding: 3px 9px;
       border-radius: 8px;
       cursor: pointer;
-      touch-action: manipulation;
     }
 
     .empty {
@@ -241,52 +270,6 @@
       padding: 16px 8px;
     }
 
-    /* --- FULL-SCREEN EMOJI THROW LAYER --- */
-    .emoji-throw-layer {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      overflow: hidden;
-      z-index: 40;
-    }
-
-    .emoji-throw-layer:empty {
-      display: none;
-    }
-
-    .thrown-emoji {
-      position: fixed;
-      font-family: var(--emoji-font);
-      user-select: none;
-      pointer-events: none;
-      will-change: transform, opacity;
-      animation: throwAcross var(--dur, 2.1s) ease-out forwards;
-    }
-
-    @keyframes throwAcross {
-      0% {
-        opacity: 0;
-        transform: translate3d(0, 0, 0) scale(0.6) rotate(0deg);
-      }
-      15% {
-        opacity: 1;
-      }
-      80% {
-        opacity: 1;
-      }
-      100% {
-        opacity: 0;
-        transform: translate3d(var(--tx, 0px), var(--ty, -180px), 0) scale(var(--scale, 1.15)) rotate(var(--rot, 20deg));
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .thrown-emoji {
-        animation-duration: 0.4s;
-      }
-    }
-
-    /* --- PASSWORD MODAL --- */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -309,7 +292,6 @@
       border: 2px solid #ffb8cd;
       border-radius: 22px;
       padding: 20px;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.18);
       text-align: center;
     }
 
@@ -336,10 +318,6 @@
       outline: none;
     }
 
-    .pw-input:focus {
-      border-color: var(--primary);
-    }
-
     .pw-feedback {
       margin-top: 6px;
       font-size: 0.8rem;
@@ -359,7 +337,6 @@
       font-size: 0.88rem;
       font-weight: 700;
       cursor: pointer;
-      touch-action: manipulation;
     }
 
     .lock-actions {
@@ -374,7 +351,6 @@
       margin-top: 0;
     }
 
-    /* --- UNDO TOAST --- */
     .undo-toast {
       position: fixed;
       bottom: 16px;
@@ -384,7 +360,6 @@
       border: 1.5px solid #ff9ebb;
       border-radius: 999px;
       padding: 8px 14px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
       display: none;
       align-items: center;
       gap: 10px;
@@ -412,8 +387,6 @@
 </head>
 <body>
 
-  <div class="emoji-throw-layer" id="emojiThrowLayer" aria-hidden="true"></div>
-
   <main class="app">
     <section class="hero">
       <div class="couple-tag">R & M 🩵</div>
@@ -422,6 +395,12 @@
     </section>
 
     <section class="box">
+      <div class="who-label">Are you Rawan or Maya?</div>
+      <div class="name-row">
+        <button class="preset-btn" id="presetRawan" type="button">Rawan</button>
+        <button class="preset-btn" id="presetMaya" type="button">Maya</button>
+        <input class="name-input" id="nameInput" maxlength="24" type="text" placeholder="Or type your name...">
+      </div>
       <textarea id="msgInput" maxlength="400" placeholder="Write whatever is on your heart..."></textarea>
       <div class="meta-row">
         <span>Shared Across Devices</span>
@@ -439,7 +418,6 @@
     </section>
   </main>
 
-  <!-- Password Modal for Clear History -->
   <div class="modal-backdrop" id="pwModal" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div class="modal-title">Enter password to clear history</div>
@@ -464,14 +442,16 @@
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const CLEAR_PASSWORD = "zaza";
-    const MAX_ACTIVE_EMOJIS = 36;
+    const NAME_STORAGE_KEY = "our_unsaid_words_name_v1";
 
+    const nameInput = document.getElementById("nameInput");
+    const presetRawan = document.getElementById("presetRawan");
+    const presetMaya = document.getElementById("presetMaya");
     const input = document.getElementById("msgInput");
     const count = document.getElementById("charCount");
     const sendBtn = document.getElementById("sendBtn");
     const clearHistoryBtn = document.getElementById("clearHistoryBtn");
     const feed = document.getElementById("feed");
-    const emojiThrowLayer = document.getElementById("emojiThrowLayer");
 
     const pwModal = document.getElementById("pwModal");
     const pwInput = document.getElementById("pwInput");
@@ -483,36 +463,40 @@
     const undoText = document.getElementById("undoText");
     const undoBtn = document.getElementById("undoBtn");
 
-    const HAPPY_WORDS = [
-      "love you", "happy", "sweetheart", "love", "boy",
-      "happiest", "loved", "loving", "good", "great",
-      "smile", "smiling", "laugh", "joy", "miss you", "missed you",
-      "sweet", "cute", "best", "yay", "glad", "peace",
-      "🩵", "💖", "🌸", "😊", "🥰", "❤️", "✨"
-    ];
-
-    const SAD_WORDS = [
-      "fuck", "lie", "idk",
-      "lies", "lying", "fucked", "sad", "cry", "crying",
-      "hurt", "mad", "angry", "upset", "broken", "lonely",
-      "😔", "🌧️", "💔", "👀", "🤔"
-    ];
-
     let cachedMessages = [];
     let backupItems = null;
     let undoTimer = null;
 
-    function escapeRegExp(str) {
-      return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    function syncPresetButtons(val) {
+      const clean = (val || "").trim().toLowerCase();
+      presetRawan.classList.toggle("active", clean === "rawan");
+      presetMaya.classList.toggle("active", clean === "maya");
     }
 
-    function matchesTerm(lowerText, term) {
-      if (lowerText.includes(term) && !/[a-z]/i.test(term)) {
-        return true;
+    try {
+      const savedName = localStorage.getItem(NAME_STORAGE_KEY);
+      if (savedName) {
+        nameInput.value = savedName;
+        syncPresetButtons(savedName);
       }
-      const pattern = new RegExp(`(^|[^a-z0-9_])${escapeRegExp(term)}(?=$|[^a-z0-9_])`, "i");
-      return pattern.test(lowerText);
+    } catch {}
+
+    function setSenderName(val) {
+      nameInput.value = val;
+      syncPresetButtons(val);
+      try {
+        localStorage.setItem(NAME_STORAGE_KEY, val);
+      } catch {}
     }
+
+    presetRawan.addEventListener("click", () => setSenderName("Rawan"));
+    presetMaya.addEventListener("click", () => setSenderName("Maya"));
+    nameInput.addEventListener("input", () => {
+      syncPresetButtons(nameInput.value);
+      try {
+        localStorage.setItem(NAME_STORAGE_KEY, nameInput.value);
+      } catch {}
+    });
 
     input.addEventListener("input", () => {
       count.textContent = `${input.value.length} / 400`;
@@ -521,66 +505,17 @@
     async function fetchMessages() {
       const { data, error } = await db
         .from("messages")
-        .select("id, text, created_at")
+        .select("id, sender_name, text, created_at")
         .order("created_at", { ascending: false });
 
       if (error) {
         feed.innerHTML = `<div class="empty">Load error: ${error.message}</div>`;
         return cachedMessages;
       }
-
       if (Array.isArray(data)) {
         cachedMessages = data;
       }
       return cachedMessages;
-    }
-
-    function detectMood(text) {
-      const lower = (text || "").toLowerCase();
-      const hasSad = SAD_WORDS.some((word) => matchesTerm(lower, word));
-      const hasHappy = HAPPY_WORDS.some((word) => matchesTerm(lower, word));
-      if (hasSad && !hasHappy) return "sad";
-      if (hasHappy) return "happy";
-      return "sad";
-    }
-
-    function throwEmojisAcrossScreen(isHappy) {
-      const pool = isHappy ? ["🩵"] : ["👀", "🤔"];
-      const total = 16;
-      const vw = window.innerWidth || 390;
-      const vh = window.innerHeight || 780;
-
-      while (emojiThrowLayer.children.length + total > MAX_ACTIVE_EMOJIS && emojiThrowLayer.firstChild) {
-        emojiThrowLayer.firstChild.remove();
-      }
-
-      for (let i = 0; i < total; i++) {
-        const el = document.createElement("span");
-        el.className = "thrown-emoji";
-        el.textContent = isHappy ? pool[0] : pool[i % pool.length];
-
-        const startX = Math.random() * vw;
-        const startY = vh * (0.25 + Math.random() * 0.65);
-        const tx = (Math.random() - 0.5) * 240;
-        const ty = -(120 + Math.random() * 220);
-        const rot = (Math.random() - 0.5) * 60;
-        const scale = (0.95 + Math.random() * 0.4).toFixed(2);
-        const dur = (1.5 + Math.random() * 0.8).toFixed(2) + "s";
-        const size = (1.6 + Math.random() * 1.0).toFixed(2) + "rem";
-
-        el.style.left = `${startX}px`;
-        el.style.top = `${startY}px`;
-        el.style.fontSize = size;
-        el.style.setProperty("--tx", `${tx.toFixed(0)}px`);
-        el.style.setProperty("--ty", `${ty.toFixed(0)}px`);
-        el.style.setProperty("--rot", `${rot.toFixed(0)}deg`);
-        el.style.setProperty("--scale", scale);
-        el.style.setProperty("--dur", dur);
-        el.style.animationDelay = `${(i * 0.04).toFixed(2)}s`;
-
-        emojiThrowLayer.appendChild(el);
-        el.addEventListener("animationend", () => el.remove());
-      }
     }
 
     function formatTime(iso) {
@@ -603,6 +538,7 @@
     undoBtn.addEventListener("click", async () => {
       if (!backupItems || !backupItems.length) return;
       const rowsToRestore = backupItems.map((m) => ({
+        sender_name: m.sender_name || "Rawan or Maya",
         text: m.text,
         created_at: m.created_at
       }));
@@ -626,6 +562,10 @@
         const card = document.createElement("article");
         card.className = "msg-card";
 
+        const sender = document.createElement("div");
+        sender.className = "msg-sender";
+        sender.textContent = item.sender_name || "Rawan or Maya";
+
         const p = document.createElement("p");
         p.className = "msg-text";
         p.textContent = item.text;
@@ -648,7 +588,7 @@
         });
 
         footer.append(time, delBtn);
-        card.append(p, footer);
+        card.append(sender, p, footer);
         feed.appendChild(card);
       });
     }
@@ -660,25 +600,31 @@
 
     sendBtn.addEventListener("click", async () => {
       const text = input.value.trim();
+      const senderName = nameInput.value.trim() || "Rawan or Maya";
       if (!text) {
         input.focus();
         return;
       }
 
+      sendBtn.disabled = true;
+      try {
+        localStorage.setItem(NAME_STORAGE_KEY, senderName);
+      } catch {}
+
       const nowIso = new Date().toISOString();
       input.value = "";
       count.textContent = "0 / 400";
-      throwEmojisAcrossScreen(detectMood(text) === "happy");
 
       const { error } = await db
         .from("messages")
-        .insert([{ text, created_at: nowIso }]);
+        .insert([{ sender_name: senderName, text, created_at: nowIso }]);
+
+      sendBtn.disabled = false;
 
       if (error) {
         feed.innerHTML = `<div class="empty">Save error: ${error.message}</div>`;
         return;
       }
-
       await render();
     });
 
@@ -713,7 +659,6 @@
       if (e.key === "Escape") pwModal.classList.remove("show");
     });
 
-    // Live updates across phones/browsers
     db.channel("public:messages")
       .on("postgres_changes", { event: "*", schema: "public", table: "messages" }, () => {
         render();
