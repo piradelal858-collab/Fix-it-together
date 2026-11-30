@@ -196,6 +196,17 @@
       box-shadow: 0 3px 10px rgba(255, 92, 124, 0.05);
     }
 
+    .msg-sender {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--primary);
+      background: #ffe6ee;
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
     .msg-text {
       font-size: 0.98rem;
       line-height: 1.5;
@@ -280,7 +291,7 @@
       }
     }
 
-    /* --- PASSWORD MODAL --- */
+    /* --- MODAL --- */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -318,6 +329,34 @@
       font-size: 0.85rem;
       color: var(--muted);
       margin-bottom: 14px;
+    }
+
+    .who-choices {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .who-btn {
+      padding: 12px 10px;
+      border-radius: 14px;
+      border: 1.5px solid #ffb8cd;
+      background: #fff5f8;
+      color: var(--primary);
+      font-size: 0.98rem;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .who-btn:hover {
+      background: var(--light-pink);
+    }
+
+    .who-btn:active {
+      transform: scale(0.98);
     }
 
     .pw-input {
@@ -433,6 +472,19 @@
     </section>
   </main>
 
+  <!-- Who Is Leaving Message Modal -->
+  <div class="modal-backdrop" id="whoModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-title">Are you Rawan or Maya?</div>
+      <div class="modal-sub">Select who is leaving this message</div>
+      <div class="who-choices">
+        <button class="who-btn" id="rawanBtn" type="button">Rawan</button>
+        <button class="who-btn" id="mayaBtn" type="button">Maya</button>
+      </div>
+      <button class="modal-cancel" id="whoCancelBtn" type="button">Cancel</button>
+    </div>
+  </div>
+
   <!-- Password Modal for Clear History -->
   <div class="modal-backdrop" id="pwModal" role="dialog" aria-modal="true">
     <div class="modal-card">
@@ -464,6 +516,11 @@
     const feed = document.getElementById("feed");
     const emojiThrowLayer = document.getElementById("emojiThrowLayer");
 
+    const whoModal = document.getElementById("whoModal");
+    const rawanBtn = document.getElementById("rawanBtn");
+    const mayaBtn = document.getElementById("mayaBtn");
+    const whoCancelBtn = document.getElementById("whoCancelBtn");
+
     const pwModal = document.getElementById("pwModal");
     const pwInput = document.getElementById("pwInput");
     const pwFeedback = document.getElementById("pwFeedback");
@@ -490,6 +547,7 @@
     ];
 
     let memoryMessages = [];
+    let pendingMessageText = "";
     let backupItems = null;
     let undoTimer = null;
 
@@ -618,6 +676,13 @@
         const card = document.createElement("article");
         card.className = "msg-card";
 
+        if (item.sender) {
+          const senderTag = document.createElement("div");
+          senderTag.className = "msg-sender";
+          senderTag.textContent = item.sender;
+          card.appendChild(senderTag);
+        }
+
         const p = document.createElement("p");
         p.className = "msg-text";
         p.textContent = item.text;
@@ -647,6 +712,27 @@
       });
     }
 
+    function finalizeMessage(sender) {
+      const text = pendingMessageText;
+      if (!text) return;
+
+      const current = [...getMessages()];
+      current.unshift({
+        sender,
+        text,
+        createdAt: new Date().toISOString()
+      });
+
+      pendingMessageText = "";
+      whoModal.classList.remove("show");
+
+      saveMessages(current);
+      input.value = "";
+      count.textContent = "0 / 400";
+      render();
+      throwEmojisAcrossScreen(detectMood(text) === "happy");
+    }
+
     sendBtn.addEventListener("click", () => {
       const text = input.value.trim();
       if (!text) {
@@ -654,51 +740,10 @@
         return;
       }
 
-      const current = [...getMessages()];
-      current.unshift({
-        text,
-        createdAt: new Date().toISOString()
-      });
-
-      saveMessages(current);
-      input.value = "";
-      count.textContent = "0 / 400";
-      render();
-      throwEmojisAcrossScreen(detectMood(text) === "happy");
+      pendingMessageText = text;
+      whoModal.classList.add("show");
     });
 
-    clearHistoryBtn.addEventListener("click", () => {
-      if (!getMessages().length) return;
-      pwInput.value = "";
-      pwFeedback.textContent = "";
-      pwModal.classList.add("show");
-      setTimeout(() => pwInput.focus(), 50);
-    });
-
-    pwCancelBtn.addEventListener("click", () => {
-      pwModal.classList.remove("show");
-    });
-
-    function clearWithPassword() {
-      if (pwInput.value.trim().toLowerCase() !== CLEAR_PASSWORD) {
-        pwFeedback.textContent = "Wrong password";
-        return;
-      }
-      const current = [...getMessages()];
-      saveMessages([]);
-      try { localStorage.removeItem(KEY); } catch {}
-      pwModal.classList.remove("show");
-      render();
-      if (current.length) showUndo("History cleared", current);
-    }
-
-    pwSubmitBtn.addEventListener("click", clearWithPassword);
-    pwInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") clearWithPassword();
-      if (e.key === "Escape") pwModal.classList.remove("show");
-    });
-
-    render();
-  </script>
-</body>
-</html>
+    rawanBtn.addEventListener("click", () => finalizeMessage("Rawan"));
+    mayaBtn.addEventListener("click", () => finalizeMessage("Maya"));
+    whoCancelBtn.addEventListener("click", ()
