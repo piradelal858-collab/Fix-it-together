@@ -11,6 +11,7 @@
       --card-bg: #ffffff;
       --primary: #ff5c7c;
       --accent: #ff7eb3;
+      --teal: #14b8a6;
       --text: #3a2e33;
       --light-pink: #ffe3ec;
       --muted: #7a6870;
@@ -33,7 +34,7 @@
       color: var(--text);
       display: flex;
       justify-content: center;
-      padding: 20px 14px 60px;
+      padding: 20px 14px 40px;
     }
 
     .app {
@@ -245,6 +246,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      min-height: 24px;
     }
 
     .msg-time {
@@ -268,6 +270,40 @@
       color: var(--muted);
       font-size: 0.92rem;
       padding: 16px 8px;
+    }
+
+    .site-footer {
+      text-align: center;
+      font-size: 0.75rem;
+      color: #6b4c59;
+      padding-top: 2px;
+      opacity: 0.9;
+    }
+
+    .love-banner {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      color: var(--teal);
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(20, 184, 166, 0.35);
+      padding: 6px 16px;
+      border-radius: 999px;
+      box-shadow: 0 6px 16px rgba(15, 118, 110, 0.14);
+      pointer-events: none;
+      user-select: none;
+      opacity: 0;
+      z-index: 9999;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .love-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
 
     .modal-backdrop {
@@ -316,6 +352,10 @@
       font-size: 16px;
       color: var(--text);
       outline: none;
+    }
+
+    .pw-input:focus {
+      border-color: var(--primary);
     }
 
     .pw-feedback {
@@ -387,6 +427,8 @@
 </head>
 <body>
 
+  <div class="love-banner" id="loveBanner" aria-hidden="true">i love you</div>
+
   <main class="app">
     <section class="hero">
       <div class="couple-tag">R & M 🩵</div>
@@ -416,6 +458,8 @@
       </div>
       <div class="feed" id="feed"></div>
     </section>
+
+    <footer class="site-footer">Made by Rawan</footer>
   </main>
 
   <div class="modal-backdrop" id="pwModal" role="dialog" aria-modal="true">
@@ -443,6 +487,7 @@
 
     const CLEAR_PASSWORD = "zaza";
     const NAME_STORAGE_KEY = "our_unsaid_words_name_v1";
+    const LOVE_INTERVAL_MS = 60000;
 
     const nameInput = document.getElementById("nameInput");
     const presetRawan = document.getElementById("presetRawan");
@@ -452,6 +497,7 @@
     const sendBtn = document.getElementById("sendBtn");
     const clearHistoryBtn = document.getElementById("clearHistoryBtn");
     const feed = document.getElementById("feed");
+    const loveBanner = document.getElementById("loveBanner");
 
     const pwModal = document.getElementById("pwModal");
     const pwInput = document.getElementById("pwInput");
@@ -466,6 +512,30 @@
     let cachedMessages = [];
     let backupItems = null;
     let undoTimer = null;
+    let hideBannerTimer = null;
+    let isRendering = false;
+
+    function pulseLoveBanner() {
+      if (document.hidden) return;
+      clearTimeout(hideBannerTimer);
+      loveBanner.classList.add("show");
+      hideBannerTimer = setTimeout(() => {
+        loveBanner.classList.remove("show");
+      }, 2400);
+    }
+
+    setInterval(pulseLoveBanner, LOVE_INTERVAL_MS);
+
+    function getActiveSender() {
+      return (nameInput.value || "").trim();
+    }
+
+    function canDeleteMessage(item) {
+      const active = getActiveSender().toLowerCase();
+      const author = (item.sender_name || "").trim().toLowerCase();
+      if (!active || !author) return false;
+      return active === author;
+    }
 
     function syncPresetButtons(val) {
       const clean = (val || "").trim().toLowerCase();
@@ -487,6 +557,7 @@
       try {
         localStorage.setItem(NAME_STORAGE_KEY, val);
       } catch {}
+      renderList(cachedMessages);
     }
 
     presetRawan.addEventListener("click", () => setSenderName("Rawan"));
@@ -496,6 +567,7 @@
       try {
         localStorage.setItem(NAME_STORAGE_KEY, nameInput.value);
       } catch {}
+      renderList(cachedMessages);
     });
 
     input.addEventListener("input", () => {
@@ -503,17 +575,21 @@
     });
 
     async function fetchMessages() {
-      const { data, error } = await db
-        .from("messages")
-        .select("id, sender_name, text, created_at")
-        .order("created_at", { ascending: false });
+      try {
+        const { data, error } = await db
+          .from("messages")
+          .select("id, sender_name, text, created_at")
+          .order("created_at", { ascending: false });
 
-      if (error) {
-        feed.innerHTML = `<div class="empty">Load error: ${error.message}</div>`;
-        return cachedMessages;
-      }
-      if (Array.isArray(data)) {
-        cachedMessages = data;
+        if (error) {
+          feed.innerHTML = `<div class="empty">Load error: ${error.message}</div>`;
+          return cachedMessages;
+        }
+        if (Array.isArray(data)) {
+          cachedMessages = data;
+        }
+      } catch {
+        feed.innerHTML = `<div class="empty">Unable to load messages right now.</div>`;
       }
       return cachedMessages;
     }
@@ -577,30 +653,45 @@
         time.className = "msg-time";
         time.textContent = formatTime(item.created_at);
 
-        const delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.className = "del-msg-btn";
-        delBtn.textContent = "×";
-        delBtn.addEventListener("click", async () => {
-          await db.from("messages").delete().eq("id", item.id);
-          await render();
-          showUndo("Message deleted", [item]);
-        });
+        footer.append(time);
 
-        footer.append(time, delBtn);
+        if (canDeleteMessage(item)) {
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "del-msg-btn";
+          delBtn.textContent = "×";
+          delBtn.addEventListener("click", async () => {
+            if (!canDeleteMessage(item)) return;
+            await db.from("messages").delete().eq("id", item.id);
+            await render();
+            showUndo("Message deleted", [item]);
+          });
+          footer.append(delBtn);
+        }
+
         card.append(sender, p, footer);
         feed.appendChild(card);
       });
     }
 
     async function render() {
-      const items = await fetchMessages();
-      renderList(items);
+      if (isRendering) return;
+      isRendering = true;
+      try {
+        const items = await fetchMessages();
+        renderList(items);
+      } finally {
+        isRendering = false;
+      }
     }
 
     sendBtn.addEventListener("click", async () => {
       const text = input.value.trim();
-      const senderName = nameInput.value.trim() || "Rawan or Maya";
+      const senderName = nameInput.value.trim();
+      if (!senderName) {
+        nameInput.focus();
+        return;
+      }
       if (!text) {
         input.focus();
         return;
@@ -615,17 +706,19 @@
       input.value = "";
       count.textContent = "0 / 400";
 
-      const { error } = await db
-        .from("messages")
-        .insert([{ sender_name: senderName, text, created_at: nowIso }]);
+      try {
+        const { error } = await db
+          .from("messages")
+          .insert([{ sender_name: senderName, text, created_at: nowIso }]);
 
-      sendBtn.disabled = false;
-
-      if (error) {
-        feed.innerHTML = `<div class="empty">Save error: ${error.message}</div>`;
-        return;
+        if (error) {
+          feed.innerHTML = `<div class="empty">Save error: ${error.message}</div>`;
+          return;
+        }
+        await render();
+      } finally {
+        sendBtn.disabled = false;
       }
-      await render();
     });
 
     clearHistoryBtn.addEventListener("click", () => {
