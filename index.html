@@ -271,13 +271,10 @@
   const SUPABASE_URL = "https://mtwnfwtvjwqxwbrzqkaf.supabase.co";
   const SUPABASE_KEY = "sb_publishable_-vjqX3mbnKuLQgFLFA1EcQ_WI2CWMhL";
   const REST_ENDPOINT = `${SUPABASE_URL}/rest/v1/messages`;
-
   const NAME_KEY = "our_unsaid_words_name_v1";
-  const STATUS_KEY = "our_unsaid_words_statuses_v2";
   const MAX_LEN = 782;
 
   let currentUser = "Rawan";
-  let statuses = { rawan: "", maya: "" };
   let cachedMessages = [];
 
   const msgInput = document.getElementById('message');
@@ -295,9 +292,9 @@
     return h;
   }
 
-  function updateStatusUI() {
-    document.getElementById('rawan-status').innerText = `[${statuses.rawan || 'Available'}]`;
-    document.getElementById('maya-status').innerText = `[${statuses.maya || 'Available'}]`;
+  function updateStatusUI(rawanStatus = 'Available', mayaStatus = 'Available') {
+    document.getElementById('rawan-status').innerText = `[${rawanStatus}]`;
+    document.getElementById('maya-status').innerText = `[${mayaStatus}]`;
 
     document.getElementById('btn-rawan').classList.toggle('active', currentUser === 'Rawan');
     document.getElementById('btn-maya').classList.toggle('active', currentUser === 'Maya');
@@ -311,11 +308,22 @@
     renderMessages();
   };
 
-  window.updateStatus = function(status) {
-    const key = currentUser.toLowerCase();
-    statuses[key] = (status === 'Available' || statuses[key] === status) ? '' : status;
-    try { localStorage.setItem(STATUS_KEY, JSON.stringify(statuses)); } catch {}
-    updateStatusUI();
+  window.updateStatus = async function(status) {
+    const textToSet = (status === 'Available') ? '' : status;
+    const isStatusMsg = textToSet ? `__STATUS__:${currentUser}:${textToSet}` : `__STATUS_CLEAR__:${currentUser}`;
+
+    try {
+      await fetch(REST_ENDPOINT, {
+        method: "POST",
+        headers: getHeaders("return=minimal"),
+        body: JSON.stringify([{
+          sender_name: "SYSTEM",
+          text: isStatusMsg,
+          created_at: new Date().toISOString()
+        }])
+      });
+      await loadMessages();
+    } catch {}
   };
 
   function canDelete(msg) {
@@ -325,12 +333,37 @@
   }
 
   function renderMessages() {
-    if (!cachedMessages.length) {
+    let latestRawanStatus = "Available";
+    let latestMayaStatus = "Available";
+
+    // Separate normal messages from system status updates
+    const displayList = [];
+
+    for (let i = cachedMessages.length - 1; i >= 0; i--) {
+      const m = cachedMessages[i];
+      const text = m.text || "";
+
+      if (text.startsWith("__STATUS__:")) {
+        const parts = text.split(":");
+        if (parts[1] === "Rawan") latestRawanStatus = parts[2];
+        if (parts[1] === "Maya") latestMayaStatus = parts[2];
+      } else if (text.startsWith("__STATUS_CLEAR__:")) {
+        const parts = text.split(":");
+        if (parts[1] === "Rawan") latestRawanStatus = "Available";
+        if (parts[1] === "Maya") latestMayaStatus = "Available";
+      } else {
+        displayList.unshift(m);
+      }
+    }
+
+    updateStatusUI(latestRawanStatus, latestMayaStatus);
+
+    if (!displayList.length) {
       feed.innerHTML = `<div class="empty-feed">No messages yet.</div>`;
       return;
     }
 
-    feed.innerHTML = cachedMessages.map((m) => {
+    feed.innerHTML = displayList.map((m) => {
       const sender = (m.sender_name || m.sender || "Anonymous").replace(/</g, "&lt;");
       const text = (m.text || "").replace(/</g, "&lt;");
       const timeStr = m.created_at ? new Date(m.created_at).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : (m.timestamp || "Just now");
@@ -428,10 +461,10 @@
     if (savedName && (savedName === "Rawan" || savedName === "Maya")) {
       currentUser = savedName;
     }
-    const savedStatus = JSON.parse(localStorage.getItem(STATUS_KEY) || "{}");
-    if (savedStatus.rawan) statuses.rawan = savedStatus.rawan;
-    if (savedStatus.maya) statuses.maya = savedStatus.maya;
   } catch {}
+
+  // Auto-refresh feed every 10 seconds so statuses and new messages pop up automatically
+  setInterval(loadMessages, 10000);
 
   updateStatusUI();
   loadMessages();
