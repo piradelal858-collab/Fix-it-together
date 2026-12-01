@@ -4,761 +4,438 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>R & M - Our Unsaid Words</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root {
-      --bg: #fff5f8;
-      --card-bg: #ffffff;
-      --primary: #ff5c7c;
-      --accent: #ff7eb3;
-      --teal: #14b8a6;
-      --text: #3a2e33;
-      --light-pink: #ffe3ec;
-      --muted: #7a6870;
-      --emoji-font: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
-    }
-
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, var(--emoji-font), sans-serif;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
 
     body {
-      background-color: #ffc2d4;
-      background-image: url('Screenshot_20261201-005857_2.png');
-      background-repeat: no-repeat;
-      background-position: top center;
-      background-size: 100% auto;
-      color: var(--text);
+      background-color: #ffd1dc;
       display: flex;
       justify-content: center;
-      padding: 20px 14px 40px;
+      padding: 20px 12px 36px;
+      min-height: 100vh;
     }
 
-    .app {
+    .card {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 20px;
+      max-width: 420px;
       width: 100%;
-      max-width: 460px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+      text-align: center;
+    }
+
+    .small-banner {
+      background-color: #ffe4e8;
+      color: #e65c82;
+      padding: 6px 16px;
+      border-radius: 20px;
+      display: inline-block;
+      font-weight: bold;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    .status-container {
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 6px;
+      margin-bottom: 16px;
+      align-items: center;
     }
 
-    .hero {
-      text-align: center;
-      padding: 24px 18px;
-      background: rgba(255, 255, 255, 0.95);
-      border-radius: 24px;
-      border: 1.5px solid #ffc4d6;
-      box-shadow: 0 6px 16px rgba(255, 92, 124, 0.08);
+    .status-badge {
+      border: 1px solid #ffccd5;
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      color: #4a4a4a;
+      width: 90%;
+      display: flex;
+      justify-content: space-between;
     }
 
-    .couple-tag {
-      display: inline-block;
-      font-size: 0.88rem;
-      font-weight: 800;
-      letter-spacing: 2px;
-      color: var(--primary);
-      background: #ffffff;
-      padding: 5px 14px;
-      border-radius: 999px;
-      border: 1px solid #ffb5cb;
-      margin-bottom: 10px;
+    .status-value {
+      font-weight: bold;
+      color: #d81b60;
     }
 
-    .hero h1 {
-      font-size: 1.68rem;
-      color: var(--primary);
-      margin-bottom: 6px;
+    h1 {
+      color: #ff4d6d;
+      font-size: 24px;
+      margin: 8px 0;
     }
 
-    .hero p {
-      font-size: 0.92rem;
-      color: #5c4b52;
-      line-height: 1.5;
+    p.subtitle {
+      color: #666;
+      font-size: 13px;
+      line-height: 1.4;
+      margin-bottom: 16px;
     }
 
-    .box {
-      background: rgba(255, 255, 255, 0.96);
-      border-radius: 22px;
-      padding: 18px;
-      border: 1.5px solid #ffd6e3;
-      box-shadow: 0 6px 16px rgba(255, 92, 124, 0.07);
+    .section-title {
+      color: #ff4d6d;
+      font-size: 14px;
+      font-weight: bold;
+      text-align: left;
+      margin: 14px 0 8px 0;
     }
 
-    .who-label {
-      font-size: 0.84rem;
-      font-weight: 800;
-      color: var(--primary);
-      margin-bottom: 8px;
-    }
-
-    .name-row {
+    .btn-group {
       display: flex;
       gap: 8px;
-      align-items: center;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
+      margin-bottom: 12px;
     }
 
-    .name-input {
+    .btn {
       flex: 1;
-      min-width: 150px;
-      padding: 10px 13px;
-      background: #fff9fb;
-      border: 1.5px solid #ffc0d3;
-      border-radius: 13px;
-      color: var(--text);
-      font-size: 16px;
-      outline: none;
-    }
-
-    .name-input:focus {
-      border-color: var(--primary);
-      background: #ffffff;
-    }
-
-    .preset-btn {
-      padding: 9px 13px;
-      border-radius: 13px;
-      border: 1.5px solid #ffbdd0;
-      background: #fff0f5;
-      color: var(--primary);
-      font-size: 0.88rem;
-      font-weight: 800;
+      padding: 8px;
+      border: 1px solid #ffccd5;
+      background: white;
+      border-radius: 15px;
+      color: #333;
       cursor: pointer;
+      font-size: 13px;
+      transition: all 0.2s;
     }
 
-    .preset-btn.active {
-      background: var(--primary);
-      color: #ffffff;
-      border-color: var(--primary);
+    .btn:hover, .btn.active {
+      background-color: #ffccd5;
+      color: #ff4d6d;
+      font-weight: bold;
     }
 
     textarea {
-      display: block;
       width: 100%;
-      min-height: 108px;
-      background: #fff9fb;
-      border: 1.5px solid #ffc0d3;
-      border-radius: 15px;
-      padding: 12px 14px;
-      color: var(--text);
-      font-size: 16px;
-      line-height: 1.48;
-      resize: vertical;
+      height: 90px;
+      border: 1px solid #ffccd5;
+      border-radius: 12px;
+      padding: 10px;
+      box-sizing: border-box;
+      resize: none;
+      font-family: inherit;
+      font-size: 14px;
       outline: none;
     }
 
     textarea:focus {
-      border-color: var(--primary);
-      background: #ffffff;
+      border-color: #ff4d6d;
     }
 
     .meta-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 8px;
-      font-size: 0.82rem;
-      color: var(--muted);
-      font-weight: 600;
+      margin-top: 6px;
+      font-size: 12px;
+      color: #888;
     }
 
-    .btn {
-      margin-top: 12px;
+    .submit-btn {
       width: 100%;
-      padding: 13px 16px;
-      border-radius: 15px;
+      background: #ff4d6d;
+      color: white;
       border: none;
-      background: linear-gradient(135deg, var(--primary), var(--accent));
-      color: #ffffff;
-      font-size: 1rem;
-      font-weight: 700;
+      padding: 12px;
+      border-radius: 15px;
+      font-weight: bold;
+      font-size: 15px;
+      margin-top: 10px;
       cursor: pointer;
     }
 
-    .btn:disabled {
-      opacity: 0.65;
+    .submit-btn:disabled {
+      opacity: 0.6;
     }
 
-    .feed-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .feed-title {
-      font-size: 0.84rem;
-      text-transform: uppercase;
-      letter-spacing: 1.2px;
-      color: var(--primary);
-      font-weight: 800;
-    }
-
-    .clear-btn {
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid #ffb8cd;
-      background: #fff0f5;
-      color: var(--primary);
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .feed {
+    .message-feed {
+      margin-top: 16px;
+      text-align: left;
+      max-height: 300px;
+      overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
 
-    .msg-card {
-      background: #fff8fb;
-      border-left: 4px solid var(--primary);
-      border-radius: 15px;
-      padding: 12px 14px;
-      border-top: 1px solid #ffe4ed;
-      border-right: 1px solid #ffe4ed;
-      border-bottom: 1px solid #ffe4ed;
+    .msg-box {
+      background: #fff5f7;
+      border: 1px solid #ffccd5;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
     }
 
-    .msg-sender {
-      font-size: 0.82rem;
-      font-weight: 800;
-      color: var(--primary);
+    .msg-header {
+      font-weight: bold;
+      color: #d81b60;
       margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .msg-time {
+      font-size: 11px;
+      color: #999;
+      font-weight: normal;
     }
 
     .msg-text {
-      font-size: 0.98rem;
-      line-height: 1.5;
-      color: var(--text);
+      color: #444;
       white-space: pre-wrap;
       word-break: break-word;
     }
 
-    .msg-footer {
-      margin-top: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      min-height: 24px;
-    }
-
-    .msg-time {
-      font-size: 0.76rem;
-      color: var(--muted);
-    }
-
-    .del-msg-btn {
+    .del-btn {
       border: none;
-      background: #ffe6ee;
-      color: var(--primary);
-      font-size: 0.85rem;
-      font-weight: 800;
-      padding: 3px 9px;
-      border-radius: 8px;
+      background: #ffe4e8;
+      color: #d81b60;
+      font-size: 12px;
+      font-weight: bold;
+      padding: 2px 7px;
+      border-radius: 6px;
       cursor: pointer;
     }
 
-    .empty {
+    .empty-feed {
       text-align: center;
-      color: var(--muted);
-      font-size: 0.92rem;
-      padding: 16px 8px;
+      color: #999;
+      font-size: 13px;
+      padding: 12px;
     }
 
-    .site-footer {
-      text-align: center;
-      font-size: 0.75rem;
-      color: #6b4c59;
-      padding-top: 2px;
-      opacity: 0.9;
-    }
-
-    .love-banner {
-      position: fixed;
-      top: 18px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-8px);
-      color: var(--teal);
-      font-size: 1.15rem;
-      font-weight: 800;
-      letter-spacing: 0.4px;
-      background: rgba(255, 255, 255, 0.92);
-      border: 1px solid rgba(20, 184, 166, 0.35);
-      padding: 6px 16px;
-      border-radius: 999px;
-      box-shadow: 0 6px 16px rgba(15, 118, 110, 0.14);
-      pointer-events: none;
-      user-select: none;
-      opacity: 0;
-      z-index: 9999;
-      transition: opacity 0.6s ease, transform 0.6s ease;
-    }
-
-    .love-banner.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(45, 25, 34, 0.45);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
-
-    .modal-backdrop.show {
-      display: flex;
-    }
-
-    .modal-card {
-      width: 100%;
-      max-width: 360px;
-      background: #ffffff;
-      border: 2px solid #ffb8cd;
-      border-radius: 22px;
-      padding: 20px;
-      text-align: center;
-    }
-
-    .modal-title {
-      font-size: 1.1rem;
-      font-weight: 800;
-      color: var(--text);
-      margin-bottom: 6px;
-    }
-
-    .modal-sub {
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-bottom: 14px;
-    }
-
-    .pw-input {
-      width: 100%;
-      padding: 11px 13px;
-      border-radius: 12px;
-      border: 1.5px solid #ffbdd0;
-      font-size: 16px;
-      color: var(--text);
-      outline: none;
-    }
-
-    .pw-input:focus {
-      border-color: var(--primary);
-    }
-
-    .pw-feedback {
-      margin-top: 6px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: #d9264e;
-      min-height: 18px;
-      text-align: left;
-    }
-
-    .modal-cancel {
-      width: 100%;
-      padding: 10px;
-      border-radius: 12px;
-      border: 1px solid #ffd1dc;
-      background: #ffffff;
-      color: var(--muted);
-      font-size: 0.88rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .lock-actions {
-      display: grid;
-      grid-template-columns: 1fr 1.3fr;
-      gap: 10px;
-      margin-top: 6px;
-    }
-
-    .lock-actions .btn,
-    .lock-actions .modal-cancel {
-      margin-top: 0;
-    }
-
-    .undo-toast {
-      position: fixed;
-      bottom: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #ffffff;
-      border: 1.5px solid #ff9ebb;
-      border-radius: 999px;
-      padding: 8px 14px;
-      display: none;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: var(--text);
-      z-index: 60;
-    }
-
-    .undo-toast.show {
-      display: flex;
-    }
-
-    .undo-btn {
-      border: none;
-      background: var(--primary);
-      color: #ffffff;
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 5px 12px;
-      border-radius: 999px;
-      cursor: pointer;
+    .footer {
+      margin-top: 20px;
+      font-size: 12px;
+      color: #888;
     }
   </style>
 </head>
 <body>
 
-  <div class="love-banner" id="loveBanner" aria-hidden="true">i love you</div>
+<div class="card">
+  <div class="small-banner">Rawan &amp; Maya 💙</div>
 
-  <main class="app">
-    <section class="hero">
-      <div class="couple-tag">R & M 🩵</div>
-      <h1>Our Unsaid Words 🌸</h1>
-      <p>A safe space for things that were hard to say out loud. Leave a message whenever you need to.</p>
-    </section>
-
-    <section class="box">
-      <div class="who-label">Are you Rawan or Maya?</div>
-      <div class="name-row">
-        <button class="preset-btn" id="presetRawan" type="button">Rawan</button>
-        <button class="preset-btn" id="presetMaya" type="button">Maya</button>
-        <input class="name-input" id="nameInput" maxlength="24" type="text" placeholder="Or type your name...">
-      </div>
-      <textarea id="msgInput" maxlength="400" placeholder="Write whatever is on your heart..."></textarea>
-      <div class="meta-row">
-        <span>Shared Across Devices</span>
-        <span id="charCount">0 / 400</span>
-      </div>
-      <button class="btn" id="sendBtn" type="button">Leave Message 💖</button>
-    </section>
-
-    <section class="box">
-      <div class="feed-header">
-        <div class="feed-title">Messages Left Behind</div>
-        <button class="clear-btn" id="clearHistoryBtn" type="button">🔒 Clear History</button>
-      </div>
-      <div class="feed" id="feed"></div>
-    </section>
-
-    <footer class="site-footer">Made by Rawan</footer>
-  </main>
-
-  <div class="modal-backdrop" id="pwModal" role="dialog" aria-modal="true">
-    <div class="modal-card">
-      <div class="modal-title">Enter password to clear history</div>
-      <div class="modal-sub">Password required</div>
-      <input class="pw-input" id="pwInput" type="password" autocomplete="off" placeholder="Enter password">
-      <div class="pw-feedback" id="pwFeedback"></div>
-      <div class="lock-actions">
-        <button class="modal-cancel" id="pwCancelBtn" type="button">Cancel</button>
-        <button class="btn" id="pwSubmitBtn" type="button">Clear</button>
-      </div>
+  <div class="status-container">
+    <div class="status-badge">
+      <span>Rawan Status</span>
+      <span class="status-value" id="rawan-status">[Available]</span>
+    </div>
+    <div class="status-badge">
+      <span>Maya Status</span>
+      <span class="status-value" id="maya-status">[Available]</span>
     </div>
   </div>
 
-  <div class="undo-toast" id="undoToast">
-    <span id="undoText">History cleared</span>
-    <button class="undo-btn" id="undoBtn" type="button">Undo</button>
+  <h1>Our Unsaid Words 🌸</h1>
+  <p class="subtitle">A safe space for things that were hard to say out loud. Leave a message whenever you need to.</p>
+
+  <div class="section-title">Who are you right now?</div>
+  <div class="btn-group">
+    <button class="btn active" id="btn-rawan" onclick="selectUser('Rawan')">I'm Rawan</button>
+    <button class="btn" id="btn-maya" onclick="selectUser('Maya')">I'm Maya</button>
   </div>
 
-  <script>
-    const SUPABASE_URL = "https://mtwnfwtvjwqxwbrzqkaf.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_-vjqX3mbnKuLQgFLFA1EcQ_WI2CWMhL";
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  <div class="section-title" id="status-label">Status for Rawan</div>
+  <div class="btn-group">
+    <button class="btn" onclick="updateStatus('Busy')">Busy</button>
+    <button class="btn" onclick="updateStatus('On phone')">On phone</button>
+    <button class="btn" onclick="updateStatus('Sleep')">Sleep</button>
+    <button class="btn" onclick="updateStatus('Available')">Clear</button>
+  </div>
 
-    const CLEAR_PASSWORD = "zaza";
-    const NAME_STORAGE_KEY = "our_unsaid_words_name_v1";
-    const LOVE_INTERVAL_MS = 60000;
+  <div class="section-title">Write whatever is on your heart...</div>
+  <textarea id="message" maxlength="782" placeholder="Write whatever is on your heart..."></textarea>
+  <div class="meta-row">
+    <span>Shared Across Devices</span>
+    <span id="char-count">0 / 782</span>
+  </div>
 
-    const nameInput = document.getElementById("nameInput");
-    const presetRawan = document.getElementById("presetRawan");
-    const presetMaya = document.getElementById("presetMaya");
-    const input = document.getElementById("msgInput");
-    const count = document.getElementById("charCount");
-    const sendBtn = document.getElementById("sendBtn");
-    const clearHistoryBtn = document.getElementById("clearHistoryBtn");
-    const feed = document.getElementById("feed");
-    const loveBanner = document.getElementById("loveBanner");
+  <button class="submit-btn" id="submit-btn" onclick="sendMessage()">Leave Message 💖</button>
 
-    const pwModal = document.getElementById("pwModal");
-    const pwInput = document.getElementById("pwInput");
-    const pwFeedback = document.getElementById("pwFeedback");
-    const pwCancelBtn = document.getElementById("pwCancelBtn");
-    const pwSubmitBtn = document.getElementById("pwSubmitBtn");
+  <div class="section-title">Shared Messages</div>
+  <div class="message-feed" id="message-feed">
+    <div class="empty-feed">Loading messages...</div>
+  </div>
 
-    const undoToast = document.getElementById("undoToast");
-    const undoText = document.getElementById("undoText");
-    const undoBtn = document.getElementById("undoBtn");
+  <div class="footer">Made by Rawan</div>
+</div>
 
-    let cachedMessages = [];
-    let backupItems = null;
-    let undoTimer = null;
-    let hideBannerTimer = null;
-    let isRendering = false;
+<script>
+  const SUPABASE_URL = "https://mtwnfwtvjwqxwbrzqkaf.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_-vjqX3mbnKuLQgFLFA1EcQ_WI2CWMhL";
+  const REST_ENDPOINT = `${SUPABASE_URL}/rest/v1/messages`;
 
-    function pulseLoveBanner() {
-      if (document.hidden) return;
-      clearTimeout(hideBannerTimer);
-      loveBanner.classList.add("show");
-      hideBannerTimer = setTimeout(() => {
-        loveBanner.classList.remove("show");
-      }, 2400);
+  const NAME_KEY = "our_unsaid_words_name_v1";
+  const STATUS_KEY = "our_unsaid_words_statuses_v2";
+  const MAX_LEN = 782;
+
+  let currentUser = "Rawan";
+  let statuses = { rawan: "", maya: "" };
+  let cachedMessages = [];
+
+  const msgInput = document.getElementById('message');
+  const charCount = document.getElementById('char-count');
+  const submitBtn = document.getElementById('submit-btn');
+  const feed = document.getElementById('message-feed');
+
+  function getHeaders(prefer = "") {
+    const h = {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${SUPABASE_KEY}`,
+      "Content-Type": "application/json"
+    };
+    if (prefer) h.Prefer = prefer;
+    return h;
+  }
+
+  function updateStatusUI() {
+    document.getElementById('rawan-status').innerText = `[${statuses.rawan || 'Available'}]`;
+    document.getElementById('maya-status').innerText = `[${statuses.maya || 'Available'}]`;
+
+    document.getElementById('btn-rawan').classList.toggle('active', currentUser === 'Rawan');
+    document.getElementById('btn-maya').classList.toggle('active', currentUser === 'Maya');
+    document.getElementById('status-label').innerText = `Status for ${currentUser}`;
+  }
+
+  window.selectUser = function(user) {
+    currentUser = user;
+    try { localStorage.setItem(NAME_KEY, currentUser); } catch {}
+    updateStatusUI();
+    renderMessages();
+  };
+
+  window.updateStatus = function(status) {
+    const key = currentUser.toLowerCase();
+    statuses[key] = (status === 'Available' || statuses[key] === status) ? '' : status;
+    try { localStorage.setItem(STATUS_KEY, JSON.stringify(statuses)); } catch {}
+    updateStatusUI();
+  };
+
+  function canDelete(msg) {
+    const active = currentUser.toLowerCase();
+    const author = (msg.sender_name || msg.sender || "").trim().toLowerCase();
+    return Boolean(active && author && active === author);
+  }
+
+  function renderMessages() {
+    if (!cachedMessages.length) {
+      feed.innerHTML = `<div class="empty-feed">No messages yet.</div>`;
+      return;
     }
 
-    setInterval(pulseLoveBanner, LOVE_INTERVAL_MS);
+    feed.innerHTML = cachedMessages.map((m) => {
+      const sender = (m.sender_name || m.sender || "Anonymous").replace(/</g, "&lt;");
+      const text = (m.text || "").replace(/</g, "&lt;");
+      const timeStr = m.created_at ? new Date(m.created_at).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : (m.timestamp || "Just now");
 
-    function getActiveSender() {
-      return (nameInput.value || "").trim();
-    }
+      return `
+        <div class="msg-box">
+          <div class="msg-header">
+            <span>${sender}</span>
+            <div>
+              <span class="msg-time">${timeStr}</span>
+              ${canDelete(m) ? `<button class="del-btn" onclick="deleteMessage('${m.id}')">×</button>` : ''}
+            </div>
+          </div>
+          <div class="msg-text">${text}</div>
+        </div>
+      `;
+    }).join('');
+  }
 
-    function canDeleteMessage(item) {
-      const active = getActiveSender().toLowerCase();
-      const author = (item.sender_name || "").trim().toLowerCase();
-      if (!active || !author) return false;
-      return active === author;
-    }
-
-    function syncPresetButtons(val) {
-      const clean = (val || "").trim().toLowerCase();
-      presetRawan.classList.toggle("active", clean === "rawan");
-      presetMaya.classList.toggle("active", clean === "maya");
-    }
-
+  async function loadMessages() {
     try {
-      const savedName = localStorage.getItem(NAME_STORAGE_KEY);
-      if (savedName) {
-        nameInput.value = savedName;
-        syncPresetButtons(savedName);
-      }
-    } catch {}
-
-    function setSenderName(val) {
-      nameInput.value = val;
-      syncPresetButtons(val);
-      try {
-        localStorage.setItem(NAME_STORAGE_KEY, val);
-      } catch {}
-      renderList(cachedMessages);
-    }
-
-    presetRawan.addEventListener("click", () => setSenderName("Rawan"));
-    presetMaya.addEventListener("click", () => setSenderName("Maya"));
-    nameInput.addEventListener("input", () => {
-      syncPresetButtons(nameInput.value);
-      try {
-        localStorage.setItem(NAME_STORAGE_KEY, nameInput.value);
-      } catch {}
-      renderList(cachedMessages);
-    });
-
-    input.addEventListener("input", () => {
-      count.textContent = `${input.value.length} / 400`;
-    });
-
-    async function fetchMessages() {
-      try {
-        const { data, error } = await db
-          .from("messages")
-          .select("id, sender_name, text, created_at")
-          .order("created_at", { ascending: false });
-
-        if (error) {
-          feed.innerHTML = `<div class="empty">Load error: ${error.message}</div>`;
-          return cachedMessages;
-        }
+      const res = await fetch(`${REST_ENDPOINT}?select=id,sender_name,text,created_at&order=created_at.desc`, {
+        headers: getHeaders()
+      });
+      if (res.ok) {
+        const data = await res.json();
         if (Array.isArray(data)) {
           cachedMessages = data;
+          renderMessages();
         }
-      } catch {
-        feed.innerHTML = `<div class="empty">Unable to load messages right now.</div>`;
       }
-      return cachedMessages;
-    }
-
-    function formatTime(iso) {
-      const d = new Date(iso);
-      if (isNaN(d.getTime())) return "Just now";
-      return d.toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
-    }
-
-    function showUndo(label, previousItems) {
-      backupItems = previousItems;
-      undoText.textContent = label;
-      undoToast.classList.add("show");
-      clearTimeout(undoTimer);
-      undoTimer = setTimeout(() => {
-        undoToast.classList.remove("show");
-        backupItems = null;
-      }, 4500);
-    }
-
-    undoBtn.addEventListener("click", async () => {
-      if (!backupItems || !backupItems.length) return;
-      const rowsToRestore = backupItems.map((m) => ({
-        sender_name: m.sender_name || "Rawan or Maya",
-        text: m.text,
-        created_at: m.created_at
-      }));
-      backupItems = null;
-      clearTimeout(undoTimer);
-      undoToast.classList.remove("show");
-      await db.from("messages").insert(rowsToRestore);
-      await render();
-    });
-
-    function renderList(items) {
-      feed.innerHTML = "";
-      clearHistoryBtn.style.display = items.length ? "inline-block" : "none";
-
-      if (!items.length) {
-        feed.innerHTML = `<div class="empty">No messages yet.</div>`;
-        return;
+    } catch {
+      if (!cachedMessages.length) {
+        feed.innerHTML = `<div class="empty-feed">No messages yet.</div>`;
       }
+    }
+  }
 
-      items.forEach((item) => {
-        const card = document.createElement("article");
-        card.className = "msg-card";
+  window.sendMessage = async function() {
+    const text = msgInput.value.trim().slice(0, MAX_LEN);
 
-        const sender = document.createElement("div");
-        sender.className = "msg-sender";
-        sender.textContent = item.sender_name || "Rawan or Maya";
+    if (!text) {
+      alert("Please write a message before sending!");
+      return;
+    }
 
-        const p = document.createElement("p");
-        p.className = "msg-text";
-        p.textContent = item.text;
+    submitBtn.disabled = true;
 
-        const footer = document.createElement("div");
-        footer.className = "msg-footer";
-
-        const time = document.createElement("span");
-        time.className = "msg-time";
-        time.textContent = formatTime(item.created_at);
-
-        footer.append(time);
-
-        if (canDeleteMessage(item)) {
-          const delBtn = document.createElement("button");
-          delBtn.type = "button";
-          delBtn.className = "del-msg-btn";
-          delBtn.textContent = "×";
-          delBtn.addEventListener("click", async () => {
-            if (!canDeleteMessage(item)) return;
-            await db.from("messages").delete().eq("id", item.id);
-            await render();
-            showUndo("Message deleted", [item]);
-          });
-          footer.append(delBtn);
-        }
-
-        card.append(sender, p, footer);
-        feed.appendChild(card);
+    try {
+      const res = await fetch(REST_ENDPOINT, {
+        method: "POST",
+        headers: getHeaders("return=minimal"),
+        body: JSON.stringify([{
+          sender_name: currentUser,
+          text: text,
+          created_at: new Date().toISOString()
+        }])
       });
+
+      if (res.ok) {
+        msgInput.value = '';
+        charCount.innerText = `0 / ${MAX_LEN}`;
+        await loadMessages();
+      } else {
+        alert("Unable to send message right now.");
+      }
+    } catch (err) {
+      alert("Network error while sending message.");
+    } finally {
+      submitBtn.disabled = false;
     }
+  };
 
-    async function render() {
-      if (isRendering) return;
-      isRendering = true;
-      try {
-        const items = await fetchMessages();
-        renderList(items);
-      } finally {
-        isRendering = false;
+  window.deleteMessage = async function(id) {
+    try {
+      const res = await fetch(`${REST_ENDPOINT}?id=eq.${encodeURIComponent(id)}`, {
+        method: "DELETE",
+        headers: getHeaders("return=minimal")
+      });
+      if (res.ok) {
+        await loadMessages();
       }
+    } catch {}
+  };
+
+  msgInput.addEventListener('input', () => {
+    if (msgInput.value.length > MAX_LEN) {
+      msgInput.value = msgInput.value.slice(0, MAX_LEN);
     }
+    charCount.innerText = `${msgInput.value.length} / ${MAX_LEN}`;
+  });
 
-    sendBtn.addEventListener("click", async () => {
-      const text = input.value.trim();
-      const senderName = nameInput.value.trim();
-      if (!senderName) {
-        nameInput.focus();
-        return;
-      }
-      if (!text) {
-        input.focus();
-        return;
-      }
-
-      sendBtn.disabled = true;
-      try {
-        localStorage.setItem(NAME_STORAGE_KEY, senderName);
-      } catch {}
-
-      const nowIso = new Date().toISOString();
-      input.value = "";
-      count.textContent = "0 / 400";
-
-      try {
-        const { error } = await db
-          .from("messages")
-          .insert([{ sender_name: senderName, text, created_at: nowIso }]);
-
-        if (error) {
-          feed.innerHTML = `<div class="empty">Save error: ${error.message}</div>`;
-          return;
-        }
-        await render();
-      } finally {
-        sendBtn.disabled = false;
-      }
-    });
-
-    clearHistoryBtn.addEventListener("click", () => {
-      if (!cachedMessages.length) return;
-      pwInput.value = "";
-      pwFeedback.textContent = "";
-      pwModal.classList.add("show");
-      setTimeout(() => pwInput.focus(), 50);
-    });
-
-    pwCancelBtn.addEventListener("click", () => {
-      pwModal.classList.remove("show");
-    });
-
-    async function clearWithPassword() {
-      if (pwInput.value.trim().toLowerCase() !== CLEAR_PASSWORD) {
-        pwFeedback.textContent = "Wrong password";
-        return;
-      }
-      const previous = [...cachedMessages];
-      pwModal.classList.remove("show");
-
-      await db.from("messages").delete().neq("id", 0);
-      await render();
-      if (previous.length) showUndo("History cleared", previous);
+  try {
+    const savedName = localStorage.getItem(NAME_KEY);
+    if (savedName && (savedName === "Rawan" || savedName === "Maya")) {
+      currentUser = savedName;
     }
+    const savedStatus = JSON.parse(localStorage.getItem(STATUS_KEY) || "{}");
+    if (savedStatus.rawan) statuses.rawan = savedStatus.rawan;
+    if (savedStatus.maya) statuses.maya = savedStatus.maya;
+  } catch {}
 
-    pwSubmitBtn.addEventListener("click", clearWithPassword);
-    pwInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") clearWithPassword();
-      if (e.key === "Escape") pwModal.classList.remove("show");
-    });
+  updateStatusUI();
+  loadMessages();
+</script>
 
-    db.channel("public:messages")
-      .on("postgres_changes", { event: "*", schema: "public", table: "messages" }, () => {
-        render();
-      })
-      .subscribe();
-
-    render();
-  </script>
 </body>
 </html>
