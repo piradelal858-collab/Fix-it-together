@@ -246,7 +246,7 @@
   <div class="btn-group">
     <button class="btn" onclick="updateStatus('Busy')">Busy</button>
     <button class="btn" onclick="updateStatus('On phone')">On phone</button>
-    <button class="btn" onclick="updateStatus('Sleep')">Sleep</button>
+    <button class="btn" onclick="updateStatus('Asleep')">Asleep</button>
     <button class="btn" onclick="updateStatus('Available')">Clear</button>
   </div>
 
@@ -336,7 +336,6 @@
     let latestRawanStatus = "Available";
     let latestMayaStatus = "Available";
 
-    // Separate normal messages from system status updates
     const displayList = [];
 
     for (let i = cachedMessages.length - 1; i >= 0; i--) {
@@ -345,8 +344,9 @@
 
       if (text.startsWith("__STATUS__:")) {
         const parts = text.split(":");
-        if (parts[1] === "Rawan") latestRawanStatus = parts[2];
-        if (parts[1] === "Maya") latestMayaStatus = parts[2];
+        const normalizedStatus = parts[2] === "Sleep" ? "Asleep" : parts[2];
+        if (parts[1] === "Rawan") latestRawanStatus = normalizedStatus;
+        if (parts[1] === "Maya") latestMayaStatus = normalizedStatus;
       } else if (text.startsWith("__STATUS_CLEAR__:")) {
         const parts = text.split(":");
         if (parts[1] === "Rawan") latestRawanStatus = "Available";
@@ -463,7 +463,6 @@
     }
   } catch {}
 
-  // Auto-refresh feed every 10 seconds so statuses and new messages pop up automatically
   setInterval(loadMessages, 10000);
 
   updateStatusUI();
