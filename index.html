@@ -199,6 +199,57 @@
       gap: 10px;
     }
 
+    .secret-panel {
+      display: none;
+      margin-top: 14px;
+      background: #fff5f7;
+      border: 1px solid #ffccd5;
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: left;
+    }
+
+    .secret-panel.open {
+      display: block;
+    }
+
+    .secret-title {
+      font-size: 12.5px;
+      font-weight: bold;
+      color: #d81b60;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .secret-err {
+      font-size: 11.5px;
+      color: #c62828;
+      margin-top: 5px;
+      min-height: 15px;
+    }
+
+    .visit-feed {
+      margin-top: 8px;
+      max-height: 160px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .visit-item {
+      background: #ffffff;
+      border: 1px solid #ffccd5;
+      padding: 7px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      color: #444;
+      display: flex;
+      justify-content: space-between;
+    }
+
     .msg-box {
       background: #fff5f7;
       border: 1px solid #ffccd5;
@@ -250,6 +301,13 @@
       margin-top: 20px;
       font-size: 12px;
       color: #888;
+    }
+
+    .secret-dot {
+      cursor: pointer;
+      user-select: none;
+      padding: 0 3px;
+      color: #c89aa4;
     }
   </style>
 </head>
@@ -310,7 +368,31 @@
     <div class="empty-feed">Loading messages...</div>
   </div>
 
-  <div class="footer">Made by Rawan</div>
+  <div class="secret-panel" id="secret-panel">
+    <div id="secret-auth">
+      <div class="secret-title"><span>Password</span></div>
+      <div class="custom-status-row open" style="margin-bottom:0;">
+        <input
+          type="password"
+          class="custom-status-input"
+          id="secret-pass-input"
+          placeholder="Enter password..."
+        >
+        <button class="custom-status-save" type="button" onclick="checkSecretPass()">Open</button>
+      </div>
+      <div class="secret-err" id="secret-err"></div>
+    </div>
+
+    <div id="secret-visits-view" style="display:none;">
+      <div class="secret-title">
+        <span id="visit-count-label">Visits (0)</span>
+        <button class="del-btn" type="button" onclick="hideSecretPanel()">Hide</button>
+      </div>
+      <div class="visit-feed" id="visit-feed"></div>
+    </div>
+  </div>
+
+  <div class="footer">Made by Rawan <span class="secret-dot" onclick="toggleSecretPanel()" title="">·</span></div>
 </div>
 
 <script>
@@ -319,17 +401,28 @@
   const REST_ENDPOINT = `${SUPABASE_URL}/rest/v1/messages`;
   const NAME_KEY = "our_unsaid_words_name_v1";
   const MAX_LEN = 782;
+  const VISIT_PREFIX = "__VISIT__:";
+  const SECRET_PASS = "Zaza";
 
   let currentUser = "Rawan";
   let cachedMessages = [];
+  let cachedVisits = [];
+  let visitLogged = false;
+  let secretUnlocked = false;
 
   const msgInput = document.getElementById('message');
   const charCount = document.getElementById('char-count');
   const submitBtn = document.getElementById('submit-btn');
   const feed = document.getElementById('message-feed');
+  const visitFeed = document.getElementById('visit-feed');
   const customStatusRow = document.getElementById('custom-status-row');
   const customStatusInput = document.getElementById('custom-status-input');
   const typeStatusBtn = document.getElementById('btn-type-status');
+  const secretPanel = document.getElementById('secret-panel');
+  const secretAuth = document.getElementById('secret-auth');
+  const secretVisitsView = document.getElementById('secret-visits-view');
+  const secretPassInput = document.getElementById('secret-pass-input');
+  const secretErr = document.getElementById('secret-err');
 
   function getHeaders(prefer = "") {
     const h = {
@@ -349,6 +442,53 @@
     document.getElementById('btn-maya').classList.toggle('active', currentUser === 'Maya');
     document.getElementById('status-label').innerText = `Status for ${currentUser}`;
   }
+
+  window.toggleSecretPanel = function() {
+    const willOpen = !secretPanel.classList.contains('open');
+    secretPanel.classList.toggle('open', willOpen);
+    if (willOpen) {
+      if (secretUnlocked) {
+        secretAuth.style.display = 'none';
+        secretVisitsView.style.display = 'block';
+        renderVisits();
+      } else {
+        secretAuth.style.display = 'block';
+        secretVisitsView.style.display = 'none';
+        secretErr.innerText = '';
+        secretPassInput.value = '';
+        secretPassInput.focus();
+      }
+    }
+  };
+
+  window.hideSecretPanel = function() {
+    secretUnlocked = false;
+    secretPanel.classList.remove('open');
+    secretAuth.style.display = 'block';
+    secretVisitsView.style.display = 'none';
+    secretPassInput.value = '';
+    secretErr.innerText = '';
+  };
+
+  window.checkSecretPass = function() {
+    if (secretPassInput.value === SECRET_PASS) {
+      secretUnlocked = true;
+      secretPassInput.value = '';
+      secretErr.innerText = '';
+      secretAuth.style.display = 'none';
+      secretVisitsView.style.display = 'block';
+      renderVisits();
+    } else {
+      secretErr.innerText = 'Incorrect password.';
+    }
+  };
+
+  secretPassInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      window.checkSecretPass();
+    }
+  });
 
   window.selectUser = function(user) {
     currentUser = user;
@@ -403,6 +543,48 @@
     } catch {}
   };
 
+  async function recordVisit() {
+    if (visitLogged) return;
+    visitLogged = true;
+    const nowIso = new Date().toISOString();
+    try {
+      await fetch(REST_ENDPOINT, {
+        method: "POST",
+        headers: getHeaders("return=minimal"),
+        body: JSON.stringify([{
+          sender_name: "SYSTEM",
+          text: `${VISIT_PREFIX}${nowIso}`,
+          created_at: nowIso
+        }])
+      });
+    } catch {}
+  }
+
+  function formatVisitTime(isoOrDate) {
+    const d = new Date(isoOrDate);
+    if (isNaN(d.getTime())) return String(isoOrDate);
+    return d.toLocaleString([], { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  }
+
+  function renderVisits() {
+    if (!secretUnlocked) return;
+    document.getElementById('visit-count-label').innerText = `Visits (${cachedVisits.length})`;
+    if (!cachedVisits.length) {
+      visitFeed.innerHTML = `<div class="empty-feed">No visits yet.</div>`;
+      return;
+    }
+
+    visitFeed.innerHTML = cachedVisits.map((v, idx) => {
+      const label = formatVisitTime(v.time).replace(/</g, "&lt;");
+      return `
+        <div class="visit-item">
+          <span>#${cachedVisits.length - idx}</span>
+          <span>${label}</span>
+        </div>
+      `;
+    }).join('');
+  }
+
   function canDelete(msg) {
     const active = currentUser.toLowerCase();
     const author = (msg.sender_name || msg.sender || "").trim().toLowerCase();
@@ -414,6 +596,7 @@
     let latestMayaStatus = "Available";
 
     const displayList = [];
+    const visitList = [];
 
     for (let i = cachedMessages.length - 1; i >= 0; i--) {
       const m = cachedMessages[i];
@@ -429,12 +612,17 @@
         const parts = text.split(":");
         if (parts[1] === "Rawan") latestRawanStatus = "Available";
         if (parts[1] === "Maya") latestMayaStatus = "Available";
+      } else if (text.startsWith(VISIT_PREFIX)) {
+        const ts = text.slice(VISIT_PREFIX.length).trim() || m.created_at;
+        visitList.unshift({ id: m.id, time: ts });
       } else {
         displayList.unshift(m);
       }
     }
 
+    cachedVisits = visitList;
     updateStatusUI(latestRawanStatus, latestMayaStatus);
+    renderVisits();
 
     if (!displayList.length) {
       feed.innerHTML = `<div class="empty-feed">No messages yet.</div>`;
@@ -544,7 +732,7 @@
   setInterval(loadMessages, 10000);
 
   updateStatusUI();
-  loadMessages();
+  recordVisit().then(loadMessages);
 </script>
 
 </body>
