@@ -88,19 +88,20 @@
 
     .btn-group {
       display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
+      gap: 6px;
+      margin-bottom: 10px;
     }
 
     .btn {
       flex: 1;
-      padding: 8px;
+      padding: 8px 4px;
       border: 1px solid #ffccd5;
       background: white;
       border-radius: 15px;
       color: #333;
       cursor: pointer;
-      font-size: 13px;
+      font-size: 12.5px;
+      white-space: nowrap;
       transition: all 0.2s;
     }
 
@@ -108,6 +109,41 @@
       background-color: #ffccd5;
       color: #ff4d6d;
       font-weight: bold;
+    }
+
+    .custom-status-row {
+      display: none;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .custom-status-row.open {
+      display: flex;
+    }
+
+    .custom-status-input {
+      flex: 1;
+      border: 1px solid #ffccd5;
+      border-radius: 12px;
+      padding: 7px 10px;
+      font-size: 13px;
+      color: #333;
+      outline: none;
+    }
+
+    .custom-status-input:focus {
+      border-color: #ff4d6d;
+    }
+
+    .custom-status-save {
+      background: #ff4d6d;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
     }
 
     textarea {
@@ -247,7 +283,17 @@
     <button class="btn" onclick="updateStatus('Busy')">Busy</button>
     <button class="btn" onclick="updateStatus('On phone')">On phone</button>
     <button class="btn" onclick="updateStatus('Asleep🤠')">Asleep</button>
-    <button class="btn" onclick="updateStatus('Available')">Clear</button>
+    <button class="btn" id="btn-type-status" onclick="toggleCustomStatus()">Type</button>
+  </div>
+  <div class="custom-status-row" id="custom-status-row">
+    <input
+      type="text"
+      class="custom-status-input"
+      id="custom-status-input"
+      maxlength="40"
+      placeholder="What are you doing right now?"
+    >
+    <button class="custom-status-save" type="button" onclick="submitCustomStatus()">Set</button>
   </div>
 
   <div class="section-title">Write whatever is on your heart...</div>
@@ -281,6 +327,9 @@
   const charCount = document.getElementById('char-count');
   const submitBtn = document.getElementById('submit-btn');
   const feed = document.getElementById('message-feed');
+  const customStatusRow = document.getElementById('custom-status-row');
+  const customStatusInput = document.getElementById('custom-status-input');
+  const typeStatusBtn = document.getElementById('btn-type-status');
 
   function getHeaders(prefer = "") {
     const h = {
@@ -307,6 +356,34 @@
     updateStatusUI();
     renderMessages();
   };
+
+  window.toggleCustomStatus = function() {
+    const willOpen = !customStatusRow.classList.contains('open');
+    customStatusRow.classList.toggle('open', willOpen);
+    typeStatusBtn.classList.toggle('active', willOpen);
+    if (willOpen) {
+      customStatusInput.focus();
+    }
+  };
+
+  window.submitCustomStatus = async function() {
+    const typed = customStatusInput.value.trim().replace(/:/g, '').slice(0, 40);
+    if (!typed) {
+      customStatusInput.focus();
+      return;
+    }
+    await updateStatus(typed);
+    customStatusInput.value = '';
+    customStatusRow.classList.remove('open');
+    typeStatusBtn.classList.remove('active');
+  };
+
+  customStatusInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      submitCustomStatus();
+    }
+  });
 
   window.updateStatus = async function(status) {
     const textToSet = (status === 'Available') ? '' : status;
@@ -344,9 +421,10 @@
 
       if (text.startsWith("__STATUS__:")) {
         const parts = text.split(":");
-        const normalizedStatus = parts[2] === "Sleep" ? "Asleep" : parts[2];
-        if (parts[1] === "Rawan") latestRawanStatus = normalizedStatus;
-        if (parts[1] === "Maya") latestMayaStatus = normalizedStatus;
+        const customText = parts.slice(2).join(":");
+        const normalizedStatus = customText === "Sleep" ? "Asleep" : customText;
+        if (parts[1] === "Rawan") latestRawanStatus = normalizedStatus || "Available";
+        if (parts[1] === "Maya") latestMayaStatus = normalizedStatus || "Available";
       } else if (text.startsWith("__STATUS_CLEAR__:")) {
         const parts = text.split(":");
         if (parts[1] === "Rawan") latestRawanStatus = "Available";
